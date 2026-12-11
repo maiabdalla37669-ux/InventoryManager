@@ -1,0 +1,32 @@
+@model ProductDetailsViewModel
+@{
+    ViewData["Title"] = "Delete Product";
+}
+
+<h1 class="h3 mb-3 text-danger">Delete Product</h1>
+<div class="alert alert-warning">
+    Are you sure you want to permanently delete this product?
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Name</dt>
+            <dd class="col-sm-9">@Model.Name</dd>
+            <dt class="col-sm-3">SKU</dt>
+            <dd class="col-sm-9"><code>@Model.SKU</code></dd>
+            <dt class="col-sm-3">Price</dt>
+            <dd class="col-sm-9">@Model.Price.ToString("C")</dd>
+            <dt class="col-sm-3">Stock Quantity</dt>
+            <dd class="col-sm-9">@Model.StockQuantity</dd>
+            <dt class="col-sm-3">Category / Brand / Supplier</dt>
+            <dd class="col-sm-9">@Model.CategoryName / @Model.BrandName / @Model.SupplierName</dd>
+        </dl>
+    </div>
+    <div class="card-footer bg-white">
+        <form asp-action="Delete" method="post" class="d-flex gap-2">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">Confirm Delete</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

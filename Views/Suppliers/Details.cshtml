@@ -1,0 +1,32 @@
+@model SupplierDetailsViewModel
+@{
+    ViewData["Title"] = "Supplier Details";
+}
+
+<h1 class="h3 mb-3">Supplier Details</h1>
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Name</dt>
+            <dd class="col-sm-9">@Model.Name</dd>
+
+            <dt class="col-sm-3">Email</dt>
+            <dd class="col-sm-9">@Model.Email</dd>
+
+            <dt class="col-sm-3">Phone</dt>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Phone) ? "—" : Model.Phone)</dd>
+
+            <dt class="col-sm-3">Linked Products</dt>
+            <dd class="col-sm-9">
+                <span class="badge bg-secondary me-2">@Model.ProductCount product(s)</span>
+                <a asp-controller="Products" asp-action="Index" asp-route-supplierId="@Model.Id" class="btn btn-sm btn-outline-primary">
+                    View Products from this Supplier
+                </a>
+            </dd>
+        </dl>
+    </div>
+    <div class="card-footer bg-white d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Back to Suppliers</a>
+    </div>
+</div>

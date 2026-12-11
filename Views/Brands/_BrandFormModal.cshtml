@@ -1,0 +1,31 @@
+@model LookupFormViewModel
+@{
+    var isEdit = Model.Id > 0;
+    var actionUrl = isEdit ? Url.Action("EditModal", "Brands") : Url.Action("CreateModal", "Brands");
+}
+
+<form id="brandAjaxForm" action="@actionUrl" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div class="modal-header">
+        <h5 class="modal-title">@(isEdit ? "Edit Brand" : "Create Brand")</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Description" class="text-danger small"></span>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">@(isEdit ? "Update Brand" : "Save Brand")</button>
+    </div>
+</form>

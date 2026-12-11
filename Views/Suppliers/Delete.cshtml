@@ -1,0 +1,30 @@
+@model SupplierDetailsViewModel
+@{
+    ViewData["Title"] = "Delete Supplier";
+}
+
+<h1 class="h3 mb-3 text-danger">Delete Supplier</h1>
+<div class="alert alert-warning">
+    Are you sure you want to delete this supplier? Suppliers with linked products cannot be deleted.
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Name</dt>
+            <dd class="col-sm-9">@Model.Name</dd>
+            <dt class="col-sm-3">Email</dt>
+            <dd class="col-sm-9">@Model.Email</dd>
+            <dt class="col-sm-3">Phone</dt>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Phone) ? "—" : Model.Phone)</dd>
+            <dt class="col-sm-3">Linked Products</dt>
+            <dd class="col-sm-9">@Model.ProductCount</dd>
+        </dl>
+    </div>
+    <div class="card-footer bg-white">
+        <form asp-action="Delete" method="post" class="d-flex gap-2">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">Confirm Delete</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,199 @@
+@model LookupIndexViewModel
+@{
+    ViewData["Title"] = "Categories";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Categories</h1>
+    <button type="button" class="btn btn-primary" id="btnCreateCategory">+ New Category</button>
+</div>
+
+<div id="ajaxFeedback" class="alert d-none" role="alert"></div>
+@Html.AntiForgeryToken()
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <form id="categorySearchForm" class="row g-2 align-items-end">
+            <div class="col-md-9">
+                <label class="form-label small text-muted">Search Category Name</label>
+                <input type="text" id="categorySearchInput" name="search" value="@Model.Search" class="form-control" placeholder="Search categories..." />
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-dark w-100">Search</button>
+                <button type="button" id="btnResetCategorySearch" class="btn btn-outline-secondary">Reset</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body position-relative">
+        <div id="listLoadingSpinner" class="text-center py-3 d-none">
+            <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+            <span class="ms-2 text-muted small">Loading categories...</span>
+        </div>
+        <div id="categoryListContainer">
+            @await Html.PartialAsync("_CategoryListPartial", Model)
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content" id="categoryModalContent"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            let currentSearch = document.getElementById('categorySearchInput').value || '';
+            let currentPage = @Model.Pagination.CurrentPage;
+
+            const listContainer = document.getElementById('categoryListContainer');
+            const spinner = document.getElementById('listLoadingSpinner');
+            const feedback = document.getElementById('ajaxFeedback');
+            const modalEl = document.getElementById('categoryModal');
+            const modalContent = document.getElementById('categoryModalContent');
+            const bsModal = new bootstrap.Modal(modalEl);
+
+            function getAntiForgeryToken() {
+                const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+                return tokenInput ? tokenInput.value : '';
+            }
+
+            function showFeedback(message, isSuccess) {
+                feedback.textContent = message;
+                feedback.className = `alert ${isSuccess ? 'alert-success' : 'alert-danger'}`;
+                feedback.classList.remove('d-none');
+            }
+
+            async function loadList(search, page) {
+                spinner.classList.remove('d-none');
+                try {
+                    const params = new URLSearchParams({ search: search || '', page: page || 1 });
+                    const res = await fetch(`/Categories/ListPartial?${params.toString()}`);
+                    const html = await res.text();
+                    listContainer.innerHTML = html;
+                    currentSearch = search || '';
+                    const pageMeta = listContainer.querySelector('[data-current-page]');
+                    currentPage = pageMeta ? parseInt(pageMeta.dataset.currentPage, 10) : 1;
+                } finally {
+                    spinner.classList.add('d-none');
+                }
+            }
+
+            async function openModal(url) {
+                modalContent.innerHTML = '<div class="modal-body text-center py-4"><div class="spinner-border text-primary"></div></div>';
+                bsModal.show();
+                const res = await fetch(url);
+                if (!res.ok) {
+                    bsModal.hide();
+                    showFeedback('Unable to load the requested category.', false);
+                    return;
+                }
+                modalContent.innerHTML = await res.text();
+                bindModalForm();
+            }
+
+            function bindModalForm() {
+                const form = modalContent.querySelector('#categoryAjaxForm');
+                if (!form) return;
+
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    const originalText = submitBtn.textContent;
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Saving...';
+
+                    try {
+                        const formData = new FormData(form);
+                        const res = await fetch(form.action, {
+                            method: 'POST',
+                            headers: { 'RequestVerificationToken': getAntiForgeryToken() },
+                            body: formData
+                        });
+
+                        if (res.ok) {
+                            const data = await res.json();
+                            bsModal.hide();
+                            showFeedback(data.message, true);
+                            await loadList(currentSearch, currentPage);
+                        } else if (res.status === 400) {
+                            modalContent.innerHTML = await res.text();
+                            bindModalForm();
+                        } else {
+                            bsModal.hide();
+                            showFeedback('An unexpected server error occurred.', false);
+                        }
+                    } finally {
+                        if (document.body.contains(submitBtn)) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = originalText;
+                        }
+                    }
+                });
+            }
+
+            document.getElementById('categorySearchForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const term = document.getElementById('categorySearchInput').value;
+                loadList(term, 1);
+            });
+
+            document.getElementById('btnResetCategorySearch').addEventListener('click', () => {
+                document.getElementById('categorySearchInput').value = '';
+                loadList('', 1);
+            });
+
+            document.getElementById('btnCreateCategory').addEventListener('click', () => {
+                openModal('/Categories/CreateModal');
+            });
+
+            listContainer.addEventListener('click', async (e) => {
+                const pageLink = e.target.closest('[data-page]');
+                if (pageLink) {
+                    e.preventDefault();
+                    const targetPage = parseInt(pageLink.dataset.page, 10);
+                    if (targetPage > 0) await loadList(currentSearch, targetPage);
+                    return;
+                }
+
+                const detailsBtn = e.target.closest('.btn-details');
+                if (detailsBtn) {
+                    await openModal(`/Categories/DetailsModal/${detailsBtn.dataset.id}`);
+                    return;
+                }
+
+                const editBtn = e.target.closest('.btn-edit');
+                if (editBtn) {
+                    await openModal(`/Categories/EditModal/${editBtn.dataset.id}`);
+                    return;
+                }
+
+                const deleteBtn = e.target.closest('.btn-delete');
+                if (deleteBtn) {
+                    const id = deleteBtn.dataset.id;
+                    const name = deleteBtn.dataset.name;
+                    if (!confirm(`Are you sure you want to delete category "${name}"?`)) return;
+
+                    deleteBtn.disabled = true;
+                    try {
+                        const res = await fetch(`/Categories/DeleteAjax/${id}`, {
+                            method: 'POST',
+                            headers: { 'RequestVerificationToken': getAntiForgeryToken() }
+                        });
+                        const data = await res.json();
+                        showFeedback(data.message, res.ok);
+                        if (res.ok) {
+                            await loadList(currentSearch, currentPage);
+                        }
+                    } finally {
+                        if (document.body.contains(deleteBtn)) deleteBtn.disabled = false;
+                    }
+                }
+            });
+        })();
+    </script>
+}

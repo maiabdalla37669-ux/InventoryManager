@@ -1,0 +1,63 @@
+@model LookupIndexViewModel
+
+<div data-current-page="@Model.Pagination.CurrentPage">
+    @if (!Model.Items.Any())
+    {
+        <div class="text-center py-4 text-muted">
+            No categories matched your search criteria.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Linked Products</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@item.Name</td>
+                            <td>@(string.IsNullOrWhiteSpace(item.Description) ? "—" : item.Description)</td>
+                            <td><span class="badge bg-secondary">@item.ProductCount</span></td>
+                            <td class="text-end text-nowrap">
+                                <button type="button" class="btn btn-sm btn-outline-info btn-details" data-id="@item.Id">Details</button>
+                                <button type="button" class="btn btn-sm btn-outline-primary btn-edit" data-id="@item.Id">Edit</button>
+                                <button type="button" class="btn btn-sm btn-outline-danger btn-delete" data-id="@item.Id" data-name="@item.Name">Delete</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2">
+            <div class="text-muted small">
+                Showing page <strong>@Model.Pagination.CurrentPage</strong> of <strong>@Model.Pagination.TotalPages</strong>
+                (@Model.Pagination.TotalItems total matching categor@(Model.Pagination.TotalItems == 1 ? "y" : "ies"))
+            </div>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(Model.Pagination.HasPreviousPage ? "" : "disabled")">
+                        <a href="#" class="page-link" data-page="@(Model.Pagination.CurrentPage - 1)">Previous</a>
+                    </li>
+                    @for (int i = 1; i <= Model.Pagination.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.Pagination.CurrentPage ? "active" : "")">
+                            <a href="#" class="page-link" data-page="@i">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @(Model.Pagination.HasNextPage ? "" : "disabled")">
+                        <a href="#" class="page-link" data-page="@(Model.Pagination.CurrentPage + 1)">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

@@ -1,0 +1,50 @@
+@model ProductDetailsViewModel
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<h1 class="h3 mb-3">Product Details</h1>
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Name</dt>
+            <dd class="col-sm-9">@Model.Name</dd>
+
+            <dt class="col-sm-3">SKU</dt>
+            <dd class="col-sm-9"><code>@Model.SKU</code></dd>
+
+            <dt class="col-sm-3">Price</dt>
+            <dd class="col-sm-9">@Model.Price.ToString("C")</dd>
+
+            <dt class="col-sm-3">Stock Quantity</dt>
+            <dd class="col-sm-9">
+                @Model.StockQuantity
+                @if (Model.StockQuantity == 0)
+                {
+                    <span class="badge bg-danger ms-2">Out of stock</span>
+                }
+                else if (Model.StockQuantity <= 5)
+                {
+                    <span class="badge bg-warning text-dark ms-2">Low stock</span>
+                }
+                else
+                {
+                    <span class="badge bg-success ms-2">In stock</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3">Category</dt>
+            <dd class="col-sm-9">@Model.CategoryName</dd>
+
+            <dt class="col-sm-3">Brand</dt>
+            <dd class="col-sm-9">@Model.BrandName</dd>
+
+            <dt class="col-sm-3">Supplier</dt>
+            <dd class="col-sm-9">@Model.SupplierName</dd>
+        </dl>
+    </div>
+    <div class="card-footer bg-white d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Back to Products</a>
+    </div>
+</div>
